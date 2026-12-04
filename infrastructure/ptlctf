@@ -1,0 +1,64 @@
+#! /usr/bin/env python3
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+CFG_PATH = Path(__file__).parent / "cfg"
+SERVER = "ptlctf-server"
+STUDENT = "ptlctf-student"
+
+
+def cmd_run(args):
+    if not CFG_PATH.exists():
+        print("Error: call the register subcommand before", file=sys.stderr)
+        sys.exit(1)
+
+    with open(CFG_PATH) as f:
+        email = f.read()
+
+    server = None
+    student = None
+
+    try:
+        server = subprocess.Popen([SERVER, email])
+        student = subprocess.Popen([STUDENT, str(args.challenge)])
+
+        student.wait()
+        server.wait()
+    except KeyboardInterrupt:
+        if student is not None:
+            print("Killing student's subprocess")
+            student.kill()
+        if server is not None:
+            print("Killing server")
+            server.kill()
+
+
+def cmd_register(args):
+    with open(CFG_PATH, "w") as f:
+        f.write(args.email)
+    print(f"Registered user {args.email}")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="ptlctf")
+
+    subparsers = parser.add_subparsers()
+
+    register = subparsers.add_parser("register")
+    register.add_argument("email", type=str)
+    register.set_defaults(func=cmd_register)
+
+    run = subparsers.add_parser("run")
+    run.add_argument("challenge", type=int)
+    run.set_defaults(func=cmd_run)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

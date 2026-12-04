@@ -1,0 +1,21 @@
+#include <string.h>
+
+#include "challenges.h"
+#include "portals4.h"
+#include "portals4_ext.h"
+#include "ptlctf.h"
+
+#define PTLCTF_CHLG_PT 1
+
+/* Target-side IOVEC */
+
+void ptlctf_student_challenge_9(struct ptlctf_ctx *ctx) {
+  ptl_handle_ni_t nih;
+
+
+  nih = ptlctf_get_ni_handle(ctx);
+
+  /* TODO: à modifier */
+  (void)nih;
+
+}
